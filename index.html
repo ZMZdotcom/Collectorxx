@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CollectrX — The AI Operating System for Collectibles</title>
+<meta name="description" content="CollectrX identifies, values, and tracks your collectibles with AI — and connects you to a trusted marketplace. The Bloomberg Terminal of collectibles." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #07080d;
+    --bg-2: #0d0f1a;
+    --panel: rgba(255, 255, 255, 0.04);
+    --panel-border: rgba(255, 255, 255, 0.09);
+    --text: #f1f3f8;
+    --muted: #9aa3b8;
+    --accent: #6d5efc;
+    --accent-2: #00d4a0;
+    --accent-glow: rgba(109, 94, 252, 0.45);
+    --gold: #f5b942;
+    --radius: 18px;
+    --maxw: 1140px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  .gradient-text {
+    background: linear-gradient(100deg, #fff 10%, var(--accent) 55%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ---------- Background FX ---------- */
+  .bg-fx {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.5;
+  }
+  .blob.a { width: 520px; height: 520px; background: var(--accent); top: -160px; left: -120px; }
+  .blob.b { width: 480px; height: 480px; background: var(--accent-2); top: 30%; right: -160px; opacity: 0.35; }
+  .blob.c { width: 420px; height: 420px; background: #3b2fb8; bottom: -180px; left: 30%; opacity: 0.3; }
+  .grid-overlay {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 20%, black, transparent 75%);
+  }
+
+  /* ---------- Nav ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(7, 8, 13, 0.6);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .logo .mark {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #07080d;
+  }
+  .nav-links { display: flex; gap: 30px; align-items: center; }
+  .nav-links a { color: var(--muted); font-size: 14.5px; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 600; font-size: 15px;
+    padding: 12px 22px; border-radius: 12px; cursor: pointer;
+    border: 1px solid transparent; transition: transform .15s ease, box-shadow .2s ease, background .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8a7bff);
+    color: #fff; box-shadow: 0 8px 30px var(--accent-glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px var(--accent-glow); }
+  .btn-ghost { background: var(--panel); border-color: var(--panel-border); color: var(--text); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+  .nav .btn { padding: 10px 18px; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 90px 0 70px; text-align: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    font-size: 13px; color: var(--muted); margin-bottom: 28px;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+  .hero h1 {
+    font-size: clamp(40px, 7vw, 76px);
+    line-height: 1.04; font-weight: 900; letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .hero p.sub {
+    font-size: clamp(17px, 2.3vw, 21px); color: var(--muted);
+    max-width: 680px; margin: 0 auto 38px;
+  }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+  /* ---------- Scanner demo card ---------- */
+  .demo {
+    margin: 70px auto 0; max-width: 880px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border: 1px solid var(--panel-border);
+    border-radius: 24px; padding: 26px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .demo-head { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .demo-head .tdot { width: 11px; height: 11px; border-radius: 50%; }
+  .demo-head .tdot.r { background: #ff5f57; } .demo-head .tdot.y { background: #febc2e; } .demo-head .tdot.g { background: #28c840; }
+  .demo-head .label { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; text-align: left; }
+  .scan-img {
+    border-radius: 16px; min-height: 240px;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(245,185,66,0.25), transparent 60%),
+      linear-gradient(160deg, #1a1430, #0d0f1a);
+    border: 1px solid var(--panel-border);
+    display: grid; place-items: center; position: relative; overflow: hidden;
+  }
+  .scan-img .card-emoji { font-size: 90px; filter: drop-shadow(0 10px 30px rgba(245,185,66,.4)); }
+  .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-2), transparent);
+    box-shadow: 0 0 16px var(--accent-2);
+    animation: scan 2.6s ease-in-out infinite;
+  }
+  @keyframes scan { 0%,100% { top: 12%; } 50% { top: 88%; } }
+  .scan-tag {
+    position: absolute; bottom: 12px; left: 12px;
+    font-size: 11px; padding: 5px 10px; border-radius: 8px;
+    background: rgba(0,0,0,0.55); color: var(--accent-2); border: 1px solid rgba(0,212,160,0.4);
+  }
+  .scan-results h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; font-weight: 600; }
+  .res-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 15px; }
+  .res-row span:first-child { color: var(--muted); }
+  .res-row span:last-child { font-weight: 600; }
+  .res-value { margin-top: 16px; font-size: 30px; font-weight: 800; }
+  .conf { margin-top: 12px; }
+  .conf .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .conf .fill { height: 100%; width: 92%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .conf .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 90px 0; }
+  .section-head { text-align: center; max-width: 640px; margin: 0 auto 56px; }
+  .eyebrow { color: var(--accent-2); font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+  .section-head h2 { font-size: clamp(30px, 4.5vw, 46px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px; }
+  .section-head p { color: var(--muted); font-size: 17px; }
+
+  /* problem strip */
+  .problems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .problem {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 28px;
+  }
+  .problem .num { font-size: 13px; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .problem h3 { font-size: 18px; margin-bottom: 8px; }
+  .problem p { color: var(--muted); font-size: 14.5px; }
+
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .feature {
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012));
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 30px;
+    transition: transform .2s ease, border-color .2s;
+  }
+  .feature:hover { transform: translateY(-4px); border-color: rgba(109,94,252,0.5); }
+  .feature .icon {
+    width: 50px; height: 50px; border-radius: 13px;
+    background: rgba(109,94,252,0.14); border: 1px solid rgba(109,94,252,0.3);
+    display: grid; place-items: center; font-size: 24px; margin-bottom: 18px;
+  }
+  .feature h3 { font-size: 21px; margin-bottom: 10px; letter-spacing: -0.01em; }
+  .feature p { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
+  .feature ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .feature li { font-size: 14px; color: var(--text); display: flex; gap: 10px; align-items: flex-start; }
+  .feature li::before { content: "→"; color: var(--accent-2); font-weight: 700; }
+
+  /* valuation stat grid */
+  .val-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 12px; }
+  .val-stat { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px; padding: 18px; text-align: center; }
+  .val-stat .v { font-size: 22px; font-weight: 800; }
+  .val-stat .k { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* marketplace book */
+  .market { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; }
+  .order-book {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 24px;
+  }
+  .ob-row { display: flex; justify-content: space-between; padding: 12px 0; font-size: 15px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .ob-row:last-child { border: none; }
+  .ob-row .ask { color: #ff7a7a; font-weight: 700; }
+  .ob-row .bid { color: var(--accent-2); font-weight: 700; }
+  .ob-row .last { color: var(--gold); font-weight: 700; }
+  .spark { height: 70px; margin-top: 18px; }
+
+  /* portfolio mock */
+  .portfolio-mock {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 26px;
+  }
+  .pm-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+  .pm-top .big { font-size: 40px; font-weight: 800; }
+  .pm-top .chg { color: var(--accent-2); font-weight: 700; }
+  .pm-bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; }
+  .pm-bars div { flex: 1; background: linear-gradient(180deg, var(--accent), rgba(109,94,252,0.2)); border-radius: 6px 6px 0 0; }
+
+  /* moat */
+  .moat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .moat {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 26px; text-align: center;
+  }
+  .moat .big-num { font-size: 30px; font-weight: 900; color: var(--accent); margin-bottom: 10px; }
+  .moat h4 { font-size: 16px; }
+
+  /* pricing */
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+  .plan {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: var(--radius); padding: 30px;
+  }
+  .plan.featured { border-color: var(--accent); box-shadow: 0 20px 60px var(--accent-glow); position: relative; }
+  .plan.featured .tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 99px; }
+  .plan h3 { font-size: 20px; margin-bottom: 6px; }
+  .plan .price { font-size: 34px; font-weight: 800; margin: 12px 0 4px; }
+  .plan .price small { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .plan ul { list-style: none; margin: 22px 0; display: flex; flex-direction: column; gap: 12px; }
+  .plan li { font-size: 14.5px; color: var(--text); display: flex; gap: 10px; }
+  .plan li::before { content: "✓"; color: var(--accent-2); font-weight: 800; }
+  .plan .btn { width: 100%; }
+
+  /* revenue extra */
+  .rev-extra { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; margin-top: 26px; }
+  .rev-card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px; padding: 22px; }
+  .rev-card h4 { font-size: 16px; margin-bottom: 6px; }
+  .rev-card p { color: var(--muted); font-size: 14px; }
+
+  /* vision */
+  .vision { text-align: center; }
+  .vision .q-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-top: 40px; }
+  .vision .q { background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px 20px; }
+  .vision .q .qmark { font-size: 30px; color: var(--accent); margin-bottom: 10px; }
+  .vision .q p { font-size: 16px; font-weight: 600; }
+
+  /* CTA */
+  .cta-band {
+    background: linear-gradient(135deg, rgba(109,94,252,0.18), rgba(0,212,160,0.12));
+    border: 1px solid var(--panel-border);
+    border-radius: 28px; padding: 60px 40px; text-align: center;
+    margin: 40px 0;
+  }
+  .cta-band h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
+  .cta-band p { color: var(--muted); font-size: 17px; max-width: 520px; margin: 0 auto 30px; }
+  .waitlist { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .waitlist input {
+    flex: 1; min-width: 240px; padding: 14px 18px; border-radius: 12px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); color: var(--text); font-size: 15px;
+  }
+  .waitlist input:focus { outline: none; border-color: var(--accent); }
+  #waitlist-msg { margin-top: 14px; font-size: 14px; color: var(--accent-2); min-height: 20px; }
+
+  /* footer */
+  footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 0; }
+  .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .foot .muted { color: var(--muted); font-size: 14px; }
+  .foot-links { display: flex; gap: 24px; }
+  .foot-links a { color: var(--muted); font-size: 14px; }
+  .foot-links a:hover { color: var(--text); }
+  .disclaimer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; opacity: .7; }
+
+  /* reveal anim */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .demo-grid, .market { grid-template-columns: 1fr; }
+    .problems, .moat-grid, .vision .q-grid, .pricing, .features, .rev-extra { grid-template-columns: 1fr; }
+    .val-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-fx" aria-hidden="true">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="mark">CX</span> CollectrX</div>
+    <nav class="nav-links">
+      <a href="#product">Product</a>
+      <a href="#valuation">Valuation</a>
+      <a href="#marketplace">Marketplace</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#vision">Vision</a>
+    </nav>
+    <a href="#waitlist" class="btn btn-primary">Join the waitlist</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="pill"><span class="dot"></span> Pilot — building the operating system for collectibles</span>
+    <h1>Know what you own.<br><span class="gradient-text">Know what it's worth.</span></h1>
+    <p class="sub">CollectrX is the AI-powered operating system for collectibles. Snap a photo to identify, authenticate, and value any item — then track your entire collection and trade it in one trusted place.</p>
+    <div class="hero-cta">
+      <a href="#waitlist" class="btn btn-primary">Get early access</a>
+      <a href="#product" class="btn btn-ghost">See how it works</a>
+    </div>
+    <p class="hero-note">Pokémon • LEGO • Anime figures • Comics • Retro games • Sports memorabilia</p>
+
+    <!-- AI Scanner demo -->
+    <div class="demo reveal">
+      <div class="demo-head">
+        <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+        <span class="label">AI Scanner</span>
+      </div>
+      <div class="demo-grid">
+        <div class="scan-img">
+          <div class="card-emoji">🔥</div>
+          <div class="scan-line"></div>
+          <div class="scan-tag">Analyzing image…</div>
+        </div>
+        <div class="scan-results">
+          <h4>Identification Result</h4>
+          <div class="res-row"><span>Item</span><span>Charizard — Base Set</span></div>
+          <div class="res-row"><span>Edition</span><span>1st Edition</span></div>
+          <div class="res-row"><span>Condition</span><span>PSA 8 equivalent</span></div>
+          <div class="res-row"><span>Authenticity</span><span style="color:var(--accent-2)">Low risk</span></div>
+          <div class="res-value">Fair Value: <span class="gradient-text">$2,850</span></div>
+          <div class="conf">
+            <div class="lbl"><span>Confidence score</span><span>92%</span></div>
+            <div class="bar"><div class="fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The problem</div>
+      <h2>Collecting is booming. Clarity isn't.</h2>
+      <p>Millions own collectibles, but the experience is fragmented, opaque, and built around transactions instead of trust.</p>
+    </div>
+    <div class="problems">
+      <div class="problem reveal"><div class="num">01</div><h3>Unknown value</h3><p>Collectors rarely know what their items are truly worth in today's market.</p></div>
+      <div class="problem reveal"><div class="num">02</div><h3>No single home</h3><p>There's no centralized place to manage, organize, and track a collection over time.</p></div>
+      <div class="problem reveal"><div class="num">03</div><h3>Fragmented trading</h3><p>Buying and selling is scattered across eBay, Whatnot, TCGPlayer, BrickLink and niche forums.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT / FEATURES -->
+<section id="product">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The product</div>
+      <h2>One platform. Four superpowers.</h2>
+      <p>From the moment you snap a photo, CollectrX identifies, values, organizes, and helps you trade.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal">
+        <div class="icon">📷</div>
+        <h3>AI Scanner</h3>
+        <p>Upload a single photo. Our AI does the rest — instantly.</p>
+        <ul>
+          <li>Identifies the exact item</li>
+          <li>Determines edition &amp; version</li>
+          <li>Estimates condition &amp; grade</li>
+          <li>Detects authenticity risks</li>
+          <li>Returns a fair market value + confidence score</li>
+        </ul>
+      </div>
+      <div class="feature reveal">
+        <div class="icon">📊</div>
+        <h3>Collection Tracker</h3>
+        <p>Your portfolio manager for collectibles. Every scan is added automatically.</p>
+        <ul>
+          <li>See every collectible in one place</li>
+          <li>Track collection value over time</li>
+          <li>Build wishlists &amp; set market alerts</li>
+          <li>Monitor gains and losses</li>
+        </ul>
+      </div>
+      <div class="feature reveal">
+        <div class="icon">📈</div>
+        <h3>AI Valuation Engine</h3>
+        <p>The "Zestimate" for collectibles — a live market estimate for every item.</p>
+        <ul>
+          <li>Analyzes historical sales &amp; auctions</li>
+          <li>Reads live listings &amp; population reports</li>
+          <li>Weighs rarity, supply &amp; demand</li>
+          <li>Outputs fair, quick-sale &amp; premium values</li>
+        </ul>
+      </div>
+      <div class="feature reveal">
+        <div class="icon">⚡</div>
+        <h3>Marketplace</h3>
+        <p>Trading made frictionless, inspired by StockX and FIFA Ultimate Team.</p>
+        <ul>
+          <li>Highest bid, lowest ask &amp; last sale</li>
+          <li>Historical price charts per item</li>
+          <li>List, bid, instantly buy or sell</li>
+          <li>AI pricing guidance &amp; risk indicators</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUATION -->
+<section id="valuation">
+  <div class="wrap">
+    <div class="market">
+      <div class="reveal">
+        <div class="eyebrow">AI Valuation Engine</div>
+        <h2 style="font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:14px;">A live price for everything you own</h2>
+        <p style="color:var(--muted);font-size:16px;">Our proprietary engine continuously analyzes transactions, listings, auction results, rarity and population data, supply &amp; demand, and community activity — turning chaos into a single trusted number.</p>
+        <div class="val-grid">
+          <div class="val-stat"><div class="v gradient-text">$2,850</div><div class="k">Fair Value</div></div>
+          <div class="val-stat"><div class="v">$2,510</div><div class="k">Quick Sale</div></div>
+          <div class="val-stat"><div class="v">$3,180</div><div class="k">Premium</div></div>
+          <div class="val-stat"><div class="v">8.4</div><div class="k">Liquidity</div></div>
+          <div class="val-stat"><div class="v">~6d</div><div class="k">Days to Sell</div></div>
+        </div>
+      </div>
+      <div class="portfolio-mock reveal">
+        <div class="pm-top">
+          <div>
+            <div class="k" style="color:var(--muted);font-size:13px;">My Collection · 143 items</div>
+            <div class="big gradient-text">$34,200</div>
+          </div>
+          <div class="chg">+18% YoY ▲</div>
+        </div>
+        <div class="pm-bars">
+          <div style="height:35%"></div><div style="height:50%"></div><div style="height:42%"></div>
+          <div style="height:62%"></div><div style="height:55%"></div><div style="height:74%"></div>
+          <div style="height:68%"></div><div style="height:88%"></div><div style="height:100%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETPLACE -->
+<section id="marketplace">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Marketplace</div>
+      <h2>Liquidity, built in</h2>
+      <p>By the time you want to sell, your collection is already uploaded, tracked, and trusted — so trading just works.</p>
+    </div>
+    <div class="market">
+      <div class="order-book reveal">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Charizard · 1st Edition · PSA 8</strong></div>
+        <div class="ob-row"><span>Lowest Ask</span><span class="ask">$2,990</span></div>
+        <div class="ob-row"><span>Highest Bid</span><span class="bid">$2,760</span></div>
+        <div class="ob-row"><span>Last Sale</span><span class="last">$2,850</span></div>
+        <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#00d4a0" stroke-width="2.5"
+            points="0,55 30,48 60,52 90,40 120,44 150,30 180,34 210,22 240,26 270,14 300,18"/>
+          <polyline fill="rgba(0,212,160,0.08)" stroke="none"
+            points="0,55 30,48 60,52 90,40 120,44 150,30 180,34 210,22 240,26 270,14 300,18 300,70 0,70"/>
+        </svg>
+      </div>
+      <div class="reveal">
+        <h2 style="font-size:clamp(26px,3.5vw,34px);font-weight:800;margin-bottom:14px;">Bid. Ask. Buy. Sell.</h2>
+        <p style="color:var(--muted);font-size:16px;">A transparent order book for every item, with full price history. Place a bid, set an ask, or buy instantly. Instead of rigid price caps, our AI surfaces valuation guidance and pricing-risk indicators so every trade is informed.</p>
+        <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="#waitlist" class="btn btn-primary">Reserve your spot</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOAT -->
+<section id="moat">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Why we win</div>
+      <h2>Others chase transactions. We build trust.</h2>
+      <p>Our moat isn't the marketplace — it's the data and trust we accumulate before anyone makes a trade.</p>
+    </div>
+    <div class="moat-grid">
+      <div class="moat reveal"><div class="big-num">01</div><h4>Identification Data</h4></div>
+      <div class="moat reveal"><div class="big-num">02</div><h4>Collection Data</h4></div>
+      <div class="moat reveal"><div class="big-num">03</div><h4>Valuation Data</h4></div>
+      <div class="moat reveal"><div class="big-num">04</div><h4>User Trust</h4></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING / REVENUE -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Plans</div>
+      <h2>Start free. Upgrade when you're ready.</h2>
+      <p>Core tracking and valuations are free forever. Power features and trading unlock as you grow.</p>
+    </div>
+    <div class="pricing">
+      <div class="plan reveal">
+        <h3>Free</h3>
+        <div class="price">$0<small>/forever</small></div>
+        <ul>
+          <li>Collection tracking</li>
+          <li>Basic AI valuations</li>
+          <li>Wishlist management</li>
+        </ul>
+        <a href="#waitlist" class="btn btn-ghost">Get started</a>
+      </div>
+      <div class="plan featured reveal">
+        <div class="tag">Most popular</div>
+        <h3>Premium</h3>
+        <div class="price">$12<small>/month</small></div>
+        <ul>
+          <li>Advanced analytics</li>
+          <li>Portfolio insights</li>
+          <li>Market forecasts</li>
+          <li>Performance tracking</li>
+          <li>Early access features</li>
+        </ul>
+        <a href="#waitlist" class="btn btn-primary">Join waitlist</a>
+      </div>
+      <div class="plan reveal">
+        <h3>Marketplace</h3>
+        <div class="price">Pay as you go</div>
+        <ul>
+          <li>Transaction commission</li>
+          <li>Seller fees</li>
+          <li>Buyer protection</li>
+          <li>AI pricing guidance</li>
+        </ul>
+        <a href="#waitlist" class="btn btn-ghost">Learn more</a>
+      </div>
+    </div>
+
+    <div class="rev-extra">
+      <div class="rev-card reveal"><h4>🔐 Authentication Services</h4><p>AI-assisted authentication, human expert review, and certified verification.</p></div>
+      <div class="rev-card reveal"><h4>🏦 Insurance &amp; Financial Services</h4><p>Collection insurance valuations, lending against collections, and estate &amp; inheritance valuations.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section id="vision">
+  <div class="wrap vision">
+    <div class="section-head reveal" style="margin-bottom:10px;">
+      <div class="eyebrow">Long-term vision</div>
+      <h2>The Bloomberg Terminal of collectibles</h2>
+      <p>A collector should never have to wonder. The platform answers every question — instantly.</p>
+    </div>
+    <div class="q-grid">
+      <div class="q reveal"><div class="qmark">?</div><p>What is this?</p></div>
+      <div class="q reveal"><div class="qmark">?</div><p>Is it authentic?</p></div>
+      <div class="q reveal"><div class="qmark">?</div><p>What is it worth?</p></div>
+      <div class="q reveal"><div class="qmark">?</div><p>Where can I sell it?</p></div>
+    </div>
+    <p style="color:var(--muted);max-width:620px;margin:36px auto 0;font-size:16px;">Ultimately, every collectible on earth should have an owner, a valuation, a transaction history, and a marketplace — and CollectrX becomes the system that powers it all.</p>
+  </div>
+</section>
+
+<!-- CTA / WAITLIST -->
+<section id="waitlist" style="padding-top:20px;">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>Be first to know what you own.</h2>
+      <p>Join the pilot waitlist and get early access to the AI scanner, collection tracker, and marketplace.</p>
+      <form class="waitlist" onsubmit="return joinWaitlist(event)">
+        <input type="email" id="email" placeholder="you@email.com" required />
+        <button type="submit" class="btn btn-primary">Join the waitlist</button>
+      </form>
+      <div id="waitlist-msg"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="logo"><span class="mark">CX</span> CollectrX</div>
+      <div class="foot-links">
+        <a href="#product">Product</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#vision">Vision</a>
+        <a href="#waitlist">Waitlist</a>
+      </div>
+      <div class="muted">© 2026 CollectrX · Pilot</div>
+    </div>
+    <p class="disclaimer">CollectrX is a placeholder name. Figures, values, and confidence scores shown are illustrative examples for this pilot and do not represent real appraisals or financial advice.</p>
+  </div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Waitlist (pilot: stores locally, no backend)
+  function joinWaitlist(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const msg = document.getElementById('waitlist-msg');
+    if (!email) return false;
+    try {
+      const list = JSON.parse(localStorage.getItem('collectrx_waitlist') || '[]');
+      if (!list.includes(email)) list.push(email);
+      localStorage.setItem('collectrx_waitlist', JSON.stringify(list));
+    } catch (_) {}
+    msg.textContent = "🎉 You're on the list! We'll be in touch soon.";
+    document.getElementById('email').value = '';
+    return false;
+  }
+</script>
+</body>
+</html>
